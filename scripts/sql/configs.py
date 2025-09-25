@@ -1,11 +1,11 @@
-﻿﻿mysql_configs = {
+﻿mysql_configs = {
     'user': 'root',
     'password': 'password',
     'host': 'localhost'
     }
 
 football_leagues_configs = {
-    
+
     'england': {
         'premier league': {
                            'first year': 1888,

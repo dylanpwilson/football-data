@@ -1,3 +1,4 @@
+from configs import football_leagues_configs
 import time
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
@@ -60,6 +61,7 @@ def extract_html_selenium(url, timeout=10):
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36"
     )
 
+    # Attempt to save html
     try:
         driver = webdriver.Chrome(options=options)
         driver.set_page_load_timeout(timeout)
@@ -76,54 +78,54 @@ def extract_html_selenium(url, timeout=10):
         # Wait a bit for any dynamic content / JS to render
         time.sleep(1)
 
+        # Save webpage source code
+        html = driver.page_source
+        driver.quit()
+        return True, html
+
     except WebDriverException as e:
-        pass
+        # Enure driver quits if an exception occurs
+        try:
+            driver.quit()
+        except:
+            pass
+        return False, str(e)
 
+# --------------------------------------------- Scrape, Process and Store Teams List Functions --------------------------------------------- #
 
-
-    # Try to find and click the accept cookies button
-    try:
-        accept_btn = driver.find_element(By.XPATH, '//*[@id="cmpwelcomebtnyes"]/a')
-        accept_btn.click()
-        print("Cookies accepted")
-    except:
-        print("No cookies button found")
-
-    # Wait a bit in case Cloudflare inserts a challenge
-    time.sleep(3)
-
-    # Get rendered HTML
-    html = driver.page_source
-    driver.quit()
-
-    return html
-
-
-# --------------------------------------------- Scrape Teams List Functions --------------------------------------------- #
 def scrape_team_list(html):
     '''
-    Fetch team name, team URL from html file
+    Extract team names and urls from a HTML page.
     
     Args:
-        html (str): html file data is extracted from
+        html (str): HTML content to parse.
 
     Returns:
-        tuple: (success (bool), team name, team URL)
+        List of tuple: [(team_name (str), team_url (str)),]
 
     '''
     
     # Parse HTML with BeautifulSoup
     soup = BeautifulSoup(html, 'html.parser')
-    # Define CSS selector
+
+    # CSS selector for rows in the team table
     sel_teams = 'div[class=data] table[class=standard_tabelle] tbody tr'
     rows = soup.select(sel_teams)
 
-    # Fetch team name and team url for each row in table
     teams = []
+
     for row in rows:
-        team = row.select('td a[href]')[1].get_text()
-        team_url = row.select('td a[href]')[1].get('href')
-        teams.append((team, team_url))
+        # Find all <a> tags with href in this row
+        row_data = row.select('td a[href]')
+
+        # Extract team name and url from second cell in row
+        team_name = row_data[1].get_text(strip=True)
+        team_url = row_data[1].get('href').strip()
+
+        # Store team name and url
+        teams.append((team_name, team_url))
+
 
     return teams
+
 

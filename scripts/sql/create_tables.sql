@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS Teams (
     Founded INT,
     Stadium VARCHAR(255),
     Homepage VARCHAR(255),
+    TeamUrl VARCHAR(255) NOT NULL,
     CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
